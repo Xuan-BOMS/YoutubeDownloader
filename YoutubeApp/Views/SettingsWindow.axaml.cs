@@ -10,6 +10,11 @@ public partial class SettingsWindow : Window
     public SettingsWindow()
     {
         InitializeComponent();
+        SizeToContent = SizeToContent.Manual;
+        Width = 680;
+        Height = 710;
+        MinWidth = 680;
+        MinHeight = 710;
         if (!Design.IsDesignMode)
         {
             Win32.UseImmersiveDarkMode(TryGetPlatformHandle()!.Handle, true);

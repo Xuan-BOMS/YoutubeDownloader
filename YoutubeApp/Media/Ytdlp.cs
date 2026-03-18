@@ -45,7 +45,9 @@ internal class Ytdlp : IYoutubeCommunicator
                     {
                         args.Add("-J")
                             .Add("--compat-options").Add("manifest-filesize-approx");
-                        if (_settings.CookiesBrowserName != "")
+                        if (_settings.CookiesFilePath != "")
+                            args.Add("--cookies").Add(_settings.CookiesFilePath);
+                        else if (_settings.CookiesBrowserName != "")
                             args.Add("--cookies-from-browser").Add(_settings.CookiesBrowserName);
                         args.Add($"https://youtube.com/watch?v={videoId}");
                     })
@@ -149,7 +151,9 @@ internal class Ytdlp : IYoutubeCommunicator
                         .Add("--flat-playlist")
                         .Add("--extractor-args").Add("youtubetab:approximate_date")
                         .Add("-I").Add($":{stop}");
-                    if (_settings.CookiesBrowserName != "")
+                    if (_settings.CookiesFilePath != "")
+                        args.Add("--cookies").Add(_settings.CookiesFilePath);
+                    else if (_settings.CookiesBrowserName != "")
                         args.Add("--cookies-from-browser").Add(_settings.CookiesBrowserName);
                     args.Add($"https://youtube.com/playlist?list={playlistId}");
                 })
@@ -199,7 +203,9 @@ internal class Ytdlp : IYoutubeCommunicator
                         args.Add("-J")
                             .Add("--flat-playlist")
                             .Add("-I").Add("0:0");
-                        if (_settings.CookiesBrowserName != "")
+                        if (_settings.CookiesFilePath != "")
+                            args.Add("--cookies").Add(_settings.CookiesFilePath);
+                        else if (_settings.CookiesBrowserName != "")
                             args.Add("--cookies-from-browser").Add(_settings.CookiesBrowserName);
                         args.Add($"https://youtube.com/{handle}/featured");
                     }

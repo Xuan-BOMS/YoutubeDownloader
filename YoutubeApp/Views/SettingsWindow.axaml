@@ -3,9 +3,9 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:YoutubeApp.ViewModels"
-        mc:Ignorable="d" d:DesignWidth="680" d:DesignHeight="610"
-        MinWidth="680" MinHeight="610"
-        Width="680" Height="610"
+        mc:Ignorable="d" d:DesignWidth="680" d:DesignHeight="710"
+        MinWidth="680" MinHeight="710"
+        Width="680" Height="710"
         x:Class="YoutubeApp.Views.SettingsWindow"
         x:DataType="vm:SettingsWindowViewModel"
         x:CompileBindings="True"
@@ -175,6 +175,20 @@
                         </Style>
                     </Styles>
                 </StackPanel.Styles>
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0 0 0 7">
+                    <TextBlock Grid.Column="0" Text="Cookies file:" Margin="0 0 10 0"
+                               VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding CookiesFilePath}"
+                             Watermark="cookies.txt" HorizontalAlignment="Stretch" />
+                    <Button Grid.Column="2" Content="Browse" Margin="6 0 0 0" Padding="6 0"
+                            Command="{Binding BrowseCookiesFileCommand}" />
+                    <Button Grid.Column="3" ToolTip.Tip="Clear" Padding="6" Margin="6 0 0 0"
+                            IsVisible="{Binding CookiesFilePath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                            Command="{Binding ClearCookiesFileCommand}">
+                        <PathIcon Data="{StaticResource dismiss}" Width="14" Height="14" />
+                    </Button>
+                </Grid>
+                <TextBlock Foreground="#afff" Margin="0 0 0 7">(cookies file overrides browser cookies)</TextBlock>
                 <Grid ColumnDefinitions="Auto,Auto,70,Auto" Margin="0 0 0 7">
                     <TextBlock Grid.Column="0" Text="Load cookies from browser:" Margin="0 0 10 0"
                                VerticalAlignment="Center" />

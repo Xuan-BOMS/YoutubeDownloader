@@ -1,27 +1,35 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.IO;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
+using MsBox.Avalonia.Enums;
+using YoutubeApp.Messages;
 
 namespace YoutubeApp.ViewModels;
 
 public partial class SettingsWindowViewModel : ViewModelBase
 {
-    public SettingsWindowViewModel(ILogger<SettingsWindowViewModel> logger, Settings settings)
+    public SettingsWindowViewModel(ILogger<SettingsWindowViewModel> logger, Settings settings, IMessenger messenger)
     {
         _logger = logger;
         _settings = settings;
+        _messenger = messenger;
 
         FilenameTemplate = _settings.FilenameTemplate;
         MaxConnections.Find(x => x.MaxCount == Settings.MaxConnections)!.Checked = true;
         MaxConcurrentChannelUpdates.Find(x => x.MaxCount == Settings.MaxConcurrentChannelUpdates)!.Checked = true;
         CookiesBrowserName = _settings.CookiesBrowserName;
+        CookiesFilePath = _settings.CookiesFilePath;
     }
 
     private readonly ILogger<SettingsWindowViewModel> _logger;
     private readonly Settings _settings;
+    private readonly IMessenger _messenger;
 
     [ObservableProperty] private bool _applyButtonEnabled = true;
 
@@ -60,12 +68,29 @@ public partial class SettingsWindowViewModel : ViewModelBase
     };
 
     [ObservableProperty] private string _cookiesBrowserName;
+    [ObservableProperty] private string _cookiesFilePath;
 
 
     [RelayCommand]
-    private void ApplyButtonClicked(Window window)
+    private async Task ApplyButtonClickedAsync(Window window)
     {
-        _settings.SaveFilenameTemplate(FilenameTemplate.Trim());
+        var filenameTemplate = FilenameTemplate.Trim();
+        var cookiesBrowserName = CookiesBrowserName.Trim();
+        var cookiesFilePath = CookiesFilePath.Trim();
+
+        if (cookiesFilePath.Length > 0 && File.Exists(cookiesFilePath) == false)
+        {
+            await _messenger.Send(new ShowMessageBoxMessage
+            {
+                Title = "Cookies File Error",
+                Message = $"Cookies file not found:\n{cookiesFilePath}",
+                ButtonDefinitions = ButtonEnum.Ok,
+                Icon = Icon.Error
+            });
+            return;
+        }
+
+        _settings.SaveFilenameTemplate(filenameTemplate);
 
         var selectedMaxConnections = MaxConnections.First(x => x.Checked).MaxCount;
         _settings.SaveMaxConnections(selectedMaxConnections);
@@ -73,7 +98,8 @@ public partial class SettingsWindowViewModel : ViewModelBase
         var selectedMaxConcurrentChannelUpdates = MaxConcurrentChannelUpdates.First(x => x.Checked).MaxCount;
         _settings.SaveMaxConcurrentChannelUpdates(selectedMaxConcurrentChannelUpdates);
 
-        _settings.SaveCookiesBrowserName(CookiesBrowserName.Trim());
+        _settings.SaveCookiesBrowserName(cookiesBrowserName);
+        _settings.SaveCookiesFilePath(cookiesFilePath);
 
         window.Close();
     }
@@ -88,5 +114,32 @@ public partial class SettingsWindowViewModel : ViewModelBase
     private void SetBrowserName(string browserName)
     {
         CookiesBrowserName = browserName;
+    }
+
+    [RelayCommand]
+    private async Task BrowseCookiesFileAsync()
+    {
+        string? suggestedStartLocation = null;
+        if (CookiesFilePath.Length > 0)
+        {
+            var parent = Path.GetDirectoryName(CookiesFilePath);
+            if (parent is not null && Directory.Exists(parent))
+                suggestedStartLocation = parent;
+        }
+
+        var selectedFiles = await _messenger.Send(new OpenFilePickerMessage
+        {
+            Title = "Select cookies.txt",
+            SuggestedStartLocation = suggestedStartLocation
+        });
+        if (selectedFiles.Count != 1) return;
+
+        CookiesFilePath = selectedFiles[0]!.Path.LocalPath;
+    }
+
+    [RelayCommand]
+    private void ClearCookiesFile()
+    {
+        CookiesFilePath = "";
     }
 }

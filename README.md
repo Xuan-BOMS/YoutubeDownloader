@@ -15,6 +15,7 @@ An open-source YouTube video downloader that allows you to easily download video
 * Download videos from playlists
 * Listing and downloading channel videos
 * Embedding chapter markers
+* Load cookies from file or browser profile
 * Fast, multithreaded downloading
 
 ### Screenshots

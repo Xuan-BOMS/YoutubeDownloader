@@ -22,7 +22,7 @@ public partial class MainWindow : Window, IRecipient<GrabberListCloseMessage>, I
     IRecipient<ShowSettingsWindowMessage>, IRecipient<ShowAboutWindowMessage>,
     IRecipient<ShowChooseFormatWindowMessage>, IRecipient<ShowColumnsWindowMessage>,
     IRecipient<ShowMessageBoxCheckboxMessage>, IRecipient<ShowLogWindowMessage>, IRecipient<OpenFolderPickerMessage>,
-    IRecipient<SetClipboardTextMessage>, IRecipient<ShowAddChannelWindowMessage>,
+    IRecipient<OpenFilePickerMessage>, IRecipient<SetClipboardTextMessage>, IRecipient<ShowAddChannelWindowMessage>,
     IRecipient<ShowMoveChannelWindowMessage>, IRecipient<GetActiveTabIndexMessage>,
     IRecipient<ShowVideoInChannelMessage>
 {
@@ -183,6 +183,21 @@ public partial class MainWindow : Window, IRecipient<GrabberListCloseMessage>, I
             {
                 Title = message.Title,
                 SuggestedStartLocation = suggestedStartLocation,
+            });
+        message.Reply(result!);
+    }
+
+    public async void Receive(OpenFilePickerMessage message)
+    {
+        IStorageFolder? suggestedStartLocation = null;
+        if (message.SuggestedStartLocation is not null)
+            suggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(message.SuggestedStartLocation);
+        var result = StorageProvider.OpenFilePickerAsync(
+            new FilePickerOpenOptions
+            {
+                Title = message.Title,
+                SuggestedStartLocation = suggestedStartLocation,
+                AllowMultiple = false
             });
         message.Reply(result!);
     }
